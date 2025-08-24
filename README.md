@@ -1,0 +1,2 @@
+# Laravel-Vanilla
+Laravel Vanilla
