@@ -1,0 +1,67 @@
+// For format details, see https://aka.ms/devcontainer.json. For config options, see the
+// README at: https://github.com/devcontainers/templates/tree/main/src/php
+{
+	"name": "Laraspace",
+	// Or use a Dockerfile or Docker Compose file. More info: https://containers.dev/guide/dockerfile
+	"dockerComposeFile": "docker-compose.yml",
+	"service": "app",
+
+
+	// Features to add to the dev container. More info: https://containers.dev/features.
+	 "features": {"ghcr.io/devcontainers/features/node:1":{},
+	 "ghcr.io/warrenbuckley/codespace-features/sqlite:latest": {},
+	 "ghcr.io/devcontainers/features/azure-cli:1": {
+            "version": "latest"
+        }
+	},
+
+	// Configure tool-specific properties.
+	"customizations": {
+		// Configure properties specific to VS Code.
+		"vscode": {
+				// Set *default* container specific settings.json values on container create.
+			"settings": { 
+				"mssql.connections": [
+					{
+						"server": "localhost,1433",
+						"database": "",
+						"authenticationType": "SqlLogin",
+						"user": "sa",
+						"password": "P@ssw0rd",
+						"emptyPasswordInput": false,
+						"savePassword": false,
+						"profileName": "mssql-container"
+					}
+				],
+				"sqlDatabaseProjects.dotnetSDK Location": "/usr/bin/" },
+			"extensions": [
+				"streetsidesoftware.code-spell-checker",
+				"ikappas.composer",
+				"alexcvzz.vscode-sqlite",
+				"cweijan.vscode-mysql-client2",
+				"ms-dotnettools.csharp",
+				"ms-mssql.mssql"
+			]
+		}
+	},
+
+	// Use 'forwardPorts' to make a list of ports inside the container available locally.
+	 "forwardPorts": [8000,3306,3305,9000,1433],
+
+	// Use 'portsAttributes' to set default properties for specific forwarded ports. More info: https://code.visualstudio.com/docs/remote/devcontainerjson-reference.
+	"portsAttributes": {
+		"8000": {
+			"label": "Laraspace App",
+			"onAutoForward": "notify"
+		}
+	},
+	// Uncomment to sync .ENV to Container Variables.
+	// "runArgs": ["--env-file",".env"],
+
+	 // Use 'postCreateCommand' to run commands after the container is created.
+  "postCreateCommand": "sudo chmod a+x \"$(pwd)\" && sudo rm -rf /var/www/html && sudo ln -s \"$(pwd)\" /var/www/html; if [ -f composer.json ];then composer install && composer require laravel/boost --dev;fi;if [ -f package.json ];then npm install;fi;bash .devcontainer/mssql/postCreateCommand.sh 'P@ssw0rd' './bin/Debug/' './.devcontainer/mssql/';",
+	"remoteEnv": {
+		"PATH": "${containerEnv:PATH}:/opt/mssql-tools/bin"
+	}
+	// "remoteUser": "root"
+}
